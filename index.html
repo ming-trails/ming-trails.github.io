@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山迹 · Trail 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1ea;color:#1c352f;font:14px Arial,"Microsoft YaHei",sans-serif;--green:#155845;--orange:#ff622c}header,footer,.row,button,nav{display:flex;align-items:center}header,footer,.row{justify-content:space-between}header{background:#fcfdf9;padding:0 4vw;height:72px;border-bottom:1px solid #d7ded6}strong{font-size:21px;display:flex;align-items:center;gap:10px}small{font-size:11px;letter-spacing:2px}svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}strong svg{width:40px;height:36px;color:var(--green)}button,select{color:inherit;font:inherit;border:0;background:none;cursor:pointer;border-radius:10px;padding:10px 15px;justify-content:center;gap:7px;font-weight:600}button:hover,select:hover{background:#dfe8df}button:disabled{opacity:.55;cursor:wait}.primary{background:var(--green);color:white}.primary:hover{background:#20715a}nav{gap:10px}main{position:relative;height:calc(100dvh - 72px);min-height:620px;background:radial-gradient(ellipse at 55% 35%,#f9faf4,transparent 66%),radial-gradient(#c5cfc4 .75px,transparent 1px);background-size:auto,19px 19px;overflow:hidden}
+#map{position:absolute;inset:0 0 205px;cursor:grab;touch-action:none}#map:active{cursor:grabbing}canvas{position:absolute;width:100%;height:100%}aside{position:absolute;left:4vw;top:5%;width:245px;pointer-events:none}#tag{font-size:12px;color:#447160;font-weight:bold;letter-spacing:1px}#tag:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#478568;margin-right:8px}h1{font-size:clamp(23px,2.3vw,36px);letter-spacing:-1px;margin:10px 0 23px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}dl{display:grid;grid-template-columns:1fr 1fr;gap:22px 10px;margin:0 0 22px}dt,#hint,#source,footer{color:#60736a;font-size:12px}dd{margin:5px 0 0;font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}dd span{font-size:13px;font-weight:400}aside button{pointer-events:auto;background:white;border:1px solid #d7ded6}#source{max-width:220px;line-height:1.6;pointer-events:auto}a{color:inherit}
+.tools{position:absolute;right:4vw;top:5%;display:grid;gap:9px}.tools button{background:#fff;color:#234a3e;width:44px;height:44px;padding:0;box-shadow:0 2px 9px #18392b12;border:1px solid #dae1d7}.tools button:hover{color:#ff622c}.tools b{font-size:22px;font-weight:400}#north{border-radius:50%;margin-bottom:9px}#north svg{height:32px;width:32px}#hint{position:absolute;bottom:10px;width:100%;text-align:center;pointer-events:none}section{position:absolute;bottom:32px;left:4vw;right:4vw;background:#fffffc;border:1px solid #dce3da;border-radius:19px;padding:15px 24px;box-shadow:0 7px 28px #203e3210}#chart{height:102px;position:relative;touch-action:none;cursor:crosshair}#play{border-radius:50%;width:37px;height:37px;padding:0}#play svg{width:15px;fill:currentColor}#read{font-variant-numeric:tabular-nums;font-weight:bold;color:#bd481c}select{padding:6px;font-size:13px}footer{position:absolute;bottom:0;left:4vw;right:4vw;height:32px;font-size:11px}dialog{max-width:min(440px,90vw);border:none;border-radius:18px;padding:28px;color:inherit;line-height:1.8}dialog::backdrop{background:#122c2566}dialog h2{margin:0}dialog nav{justify-content:end}#drop{position:absolute;inset:10px;display:grid;place-items:center;background:#fafff2eb;border:2px dashed green;pointer-events:none;border-radius:18px;font-size:22px}[hidden]{display:none!important}
+@media(max-width:760px){header{height:60px}strong{font-size:18px;gap:5px}strong svg{width:30px}small,.wide,#hint{display:none}header button{font-size:13px;padding:9px}main{height:calc(100dvh - 60px);min-height:635px}aside{width:92%;top:14px}h1{font-size:22px;margin:4px 0 12px}dl{grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:10px}dd{font-size:18px}dd span{font-size:11px}.tools{top:179px;gap:5px}.tools button{width:34px;height:34px}#north{margin:0}#map{top:160px;bottom:185px}section{padding:12px;bottom:31px}#chart{height:90px}#read{font-size:12px}nav{gap:6px}#source{display:inline;margin-left:6px;font-size:11px}aside button{display:inline-flex;padding:6px 8px;font-size:12px}footer{font-size:10px}}
+</style>
+<header><strong><svg viewBox="0 0 42 34"><path d="M2 29L16 5l6 11 5-8 13 21H2Z M10 29l8-13 3 6 6-6 7 13M17 29l7-4 3 4" stroke-width="2.7"/></svg>山迹 <small>TRAIL 3D</small></strong><nav><button id="demo">示例路线</button><button class="primary" id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg>导入路线</button><input type="file" hidden id="file" accept=".gpx,.kml,.geojson,.json"></nav></header>
+<main>
+<div id="map"><canvas id="terrain"></canvas><canvas id="track" aria-label="三维路线，拖动旋转，滚轮或双指缩放，按住 Shift 拖动平移"></canvas><div id="hint">拖动旋转　·　滚轮缩放　·　Shift + 拖动平移</div></div>
+<aside><div id="tag"></div><h1 id="title"></h1><dl>
+<div><dt>全程距离</dt><dd id="dist"></dd></div><div><dt>累计爬升</dt><dd id="gain"></dd></div>
+<div><dt>最高海拔</dt><dd id="high"></dd></div><div><dt>累计下降</dt><dd id="loss"></dd></div></dl>
+<button id="dem" hidden>加载地形</button><p id="source"></p></aside>
+<div class="tools"><button id="north" title="朝北"><svg viewBox="0 0 32 32"><path d="M13 9V3l6 6V3"/><path d="M16 13l5 15-5-4-5 4Z" fill="#fa5d28" stroke="#fa5d28"/></svg></button><button id="plus" title="放大"><b>+</b></button><button id="minus" title="缩小"><b>−</b></button><button id="flat" title="切换俯视 / 三维">2D</button><button id="reset" title="复位"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<section><div class="row"><nav><button id="play" class="primary" aria-label="播放"></button><b>海拔剖面</b><select aria-label="回放速度" id="speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select></nav><div id="read"></div></div><div id="chart"><canvas id="profile"></canvas></div></section>
+<footer><span>GPX · KML · GeoJSON <span class="wide">　可直接拖入路线文件</span></span><span>文件仅在本机解析</span></footer><div id="drop" hidden>松开以导入路线</div>
+</main>
+<dialog id="modal"><h2 id="heading"></h2><p id="message"></p><nav><button id="cancel">取消</button><button class="primary" id="ok">确定</button></nav></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),{sin,cos,PI,hypot,min,max,floor,round,exp,log2}=Math,rad=PI/180,clamp=(v,l,h)=>max(l,min(v,h)),mix=(a,b,t)=>a+(b-a)*t;
+const map=$('map'),track=$('track'),ctx=track.getContext('2d'),profile=$('profile'),graph=profile.getContext('2d'),terrain=$('terrain'),bg=terrain.getContext('2d'),orange='#ff622c';
+let dense=false,P,total,span,high,low,base,relief,known,midLat,midLon,unit,field,angle,pitch,zoom,dx,dy,W,H,scale,cx,cy,progress=0,playing=false,last,revision=0,example,original;
+function tell(h,m,fn){
+ $('heading').textContent=h;$('message').textContent=m;$('cancel').hidden=!fn;$('ok').textContent=fn?'加载地形':'知道了';
+ $('cancel').onclick=()=>$('modal').close();$('ok').onclick=()=>{$('modal').close();fn?.()};$('modal').showModal()
+}
+function parse(s){
+ let lines=[];
+ if(/^\s*[{[]/.test(s)){
+  function add(g){
+   if(!g)return;
+   if(g.type==='FeatureCollection')g.features.forEach(add);
+   if(g.type==='Feature')add(g.geometry);
+   if(g.type==='GeometryCollection')g.geometries.forEach(add);
+   if(g.type==='LineString')lines.push(g.coordinates);
+   if(g.type==='MultiLineString')lines=lines.concat(g.coordinates)
+  }add(JSON.parse(s))
+ }else{
+  if(/<!DOCTYPE/i.test(s))throw Error();
+  let doc=new DOMParser().parseFromString(s,'application/xml'),all=(el,n)=>Array.from(el.getElementsByTagNameNS('*',n));
+  if(all(doc,'parsererror').length)throw Error();
+  for(let [group,pt] of [['trkseg','trkpt'],['rte','rtept']]){
+   for(let seg of all(doc,group))lines.push(all(seg,pt).map(p=>[p.getAttribute('lon'),p.getAttribute('lat'),all(p,'ele')[0]?.textContent]));
+   if(lines.length)break
+  }
+  for(let l of all(doc,'LineString'))for(let c of all(l,'coordinates')){
+ let coords=c.textContent.trim().split(/\s+/).map(v=>v.split(','));
+ if(coords.every(p=>+p[2]===0)&&all(l,'altitudeMode')[0]?.textContent!=='absolute')coords=coords.map(p=>p.slice(0,2));
+ lines.push(coords)
+ }
+  for(let l of all(doc,'Track'))lines.push(all(l,'coord').map(c=>c.textContent.trim().split(/\s+/)))
+ }
+ let out=[];
+ for(let line of lines){
+  if(line.length<2)continue;
+  line.forEach(([x,y,z],i)=>{
+   if(x==null||y==null||!String(x).trim()||!String(y).trim()||!(Math.abs(+x)<=180&&Math.abs(+y)<=90))throw Error();
+   out.push({lon:+x,lat:+y,ele:z!=null&&String(z).trim()&&Number.isFinite(+z)?+z:null,start:i===0})
+  })
+ }
+ return out
+}
+function bounds(arr,key){let a=Infinity,b=-Infinity;for(let p of arr){a=min(a,p[key]);b=max(b,p[key])}return [a,b]}
+function load(points,name,demo=false){
+ if(points.length<2)throw Error();
+ let d=0;
+ points.forEach((p,i)=>{
+  let q=points[i-1]||p,delta=((p.lon-q.lon+540)%360)-180;
+  p.lng=i?q.lng+delta:p.lon;
+  if(!p.start)d+=12742000*Math.asin(min(1,Math.sqrt(sin((p.lat-q.lat)*rad/2)**2+cos(p.lat*rad)*cos(q.lat*rad)*sin(delta*rad/2)**2)));
+  p.d=d
+ });
+ if(!(d>0))throw Error();
+ dense=false;revision++;stop();P=points;total=d;progress=0;example=demo;field=null;
+ let [a,b]=bounds(P,'lat'),[c,e]=bounds(P,'lng');midLat=(a+b)/2;midLon=(c+e)/2;unit=111195*cos(midLat*rad);
+ span=max((b-a)*111195,(e-c)*unit,1)*1.32;
+ for(let p of P){p.x=(p.lng-midLon)*unit/span;p.y=(midLat-p.lat)*111195/span;p.h=p.ele??0}
+ original=P.every(p=>p.ele!=null);known=original;
+ $('title').textContent=name;$('title').title=name;$('tag').textContent=demo?'示例路线  /  模拟地形':'本地路线  /  '+P.length.toLocaleString()+' 点';
+ $('dem').hidden=demo;$('dem').disabled=false;$('dem').textContent='加载地形';
+ $('source').textContent=demo?'模拟数据，仅供体验':known?'文件海拔 · 轨迹视图':'缺少海拔，可加载地形估算';
+ if(demo)build((x,y)=>mountain(x*span/6000,y*span/6000));
+ stats();reset()
+}
+function stats(){
+ let up=0,down=0;[low,high]=bounds(P,'h');
+ for(let i=1;i<P.length;i++)if(!P[i].start){let v=P[i].h-P[i-1].h;up+=max(v,0);down+=max(-v,0)}
+ for(let [id,v] of [['dist',(total/1000).toFixed(2)],['gain',round(up)],['loss',round(down)],['high',round(high)]])
+ $(id).innerHTML=id==='dist'?v+' <span>km</span>':known?v+' <span>m</span>':'—';
+ base=field?field.lo:known?low:0;
+ let range=field?field.hi-base:known?high-low:0;
+ relief=min(.29/max(range,1),max(1/span,min(6/span,.23/max(range,1))))
+}
+function mountain(x,y){
+ let z=0;
+ for(let [a,b,r,h] of [[-.24,-.09,.17,540],[.04,-.16,.15,820],[.28,-.08,.13,570],[-.06,.16,.13,340],[.32,.32,.15,360],[-.4,.35,.14,290],[-.38,-.4,.18,300]]){
+ let u=x-a,v=y-b;z+=h*exp(-(u*u+v*v)/(r*r))}
+ let f=0;
+ for(let k=1;k<=32;k*=2)f+=Math.abs(sin(12*k*x+sin(9*k*y))*cos(13*k*y+sin(11*k*x)))/k;
+ return 220+z*(1.14-.23*f)-80*f
+}
+function sample(){
+ let arr=[];
+ for(let i=0;i<=720;i++){
+ let t=i/720,a=t*PI*2,x=-.35*cos(a)+.023*sin(9*a)+.007*sin(25*a),y=.22*sin(a)+.046*sin(5*a)+.012*sin(18*a)+.05*cos(a);
+ arr.push({lon:120+x*6000/(111195*cos(30*rad)),lat:30-y*6000/111195,ele:mountain(x,y),start:!i})
+ }
+ load(arr,'云岭环线',true)
+}
+
+const N=384;
+function build(fn){
+ let heights=new Float32Array(N*N),colors=new Uint8ClampedArray(N*N*3),lo=Infinity,hi=-Infinity;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+ let h=fn(i/(N-1)-.5,j/(N-1)-.5);
+ heights[j*N+i]=h;lo=min(lo,h);hi=max(hi,h)
+ }
+ let ramp=[[32,82,70],[59,115,87],[122,155,106],[187,189,136],[192,174,136],[237,231,207],[255,255,249]];
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+ let k=j*N+i,h=heights[k],range=max(1,hi-lo),t=clamp((h-lo)/range*6,0,5.999),n=floor(t);
+ let u=(heights[k+(i<N-1?1:0)]-heights[k-(i?1:0)])*N/range*.18,v=(heights[k+(j<N-1?N:0)]-heights[k-(j?N:0)])*N/range*.18;
+ let light=.71+.41*(.67+u*.66+v*.34)/hypot(1,u,v);
+ if((h-lo)/range*24%1<.078)light*=.87;
+ for(let c=0;c<3;c++)colors[3*k+c]=mix(ramp[n][c],ramp[n+1][c],t-n)*light
+ }
+ field={heights,colors,lo,hi};for(let p of P)p.ground=fn(p.x,p.y)
+}
+async function getDEM(){
+ const token=revision,button=$('dem');
+ button.disabled=true;button.textContent='加载中…';
+ try{
+ if(Math.abs(midLat)>84||span>250000)throw Error('请使用跨度小于 190 公里的非极地轨迹。');
+ let z=clamp(floor(log2(360*unit*1.9/span)),0,14),n=2**z,
+ tx=x=>((midLon+x*span/unit+180)/360)*n,ty=y=>(1-Math.asinh(Math.tan((midLat-y*span/111195)*rad))/PI)*n/2;
+ let x0=floor(tx(-.5)-.01),y0=floor(ty(-.5)-.01),w=floor(tx(.5)+.01)-x0+1,h=floor(ty(.5)+.01)-y0+1;
+ if(w*h>20||y0<0||y0+h>n)throw Error('该范围超出地形覆盖区域。');
+ let buffer=document.createElement('canvas');buffer.width=w*256;buffer.height=h*256;
+ let context=buffer.getContext('2d');
+ await Promise.all(Array.from({length:w*h},async(_,i)=>{
+ let x=i%w,y=floor(i/w),r=await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+z+'/'+(((x0+x)%n+n)%n)+'/'+(y0+y)+'.png',{signal:AbortSignal.timeout(20000),referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error();
+ let img=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'});context.drawImage(img,x*256,y*256);img.close()
+ }));
+ if(token!==revision)return;
+ let data=context.getImageData(0,0,buffer.width,buffer.height).data;
+ function read(i){return data[i]*256+data[i+1]+data[i+2]/256-32768}
+ function height(x,y){
+ let u=(tx(x)-x0)*256-.5,v=(ty(y)-y0)*256-.5,k=(floor(v)*buffer.width+floor(u))*4,j=k+4*buffer.width;
+ return mix(mix(read(k),read(k+4),u%1),mix(read(j),read(j+4),u%1),v%1)
+ }
+ if(!dense){
+ let path=[],spacing=max(span/360,total/30000);
+ for(let i=0;i<P.length;i++){
+ let b=P[i],a=P[i-1];
+ if(!b.start){
+ let n=Math.ceil((b.d-a.d)/spacing);
+ for(let j=1;j<n;j++){
+ let t=j/n;path.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),d:mix(a.d,b.d,t),start:false,ele:a.ele!=null&&b.ele!=null?mix(a.ele,b.ele,t):null})
+ }}
+ path.push(b)
+ }
+ P=path;dense=true
+ }
+ build(height);
+ for(let p of P)p.h=p.ele??p.ground;
+ known=true;button.textContent='仅看轨迹';
+ $('source').innerHTML='<a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener noreferrer" target="_blank">AWS Terrain Tiles</a> · '+(original?'剖面用文件海拔':'含估算海拔');
+ stats();draw()
+ }catch(e){if(token===revision){button.textContent='重新加载';tell('地形暂不可用',e.message.includes('请使用')||e.message.includes('超出')?e.message:'请检查网络后重试。你仍然可以查看本地轨迹。')}}
+ finally{if(token===revision)button.disabled=false}
+}
+$('dem').onclick=()=>{
+ if(field){field=null;$('dem').textContent='加载地形';$('source').textContent=original?'文件海拔':'含地形估算海拔';stats();draw();return}
+ tell('加载周边地形','浏览器将向 AWS 请求覆盖路线区域的高程瓦片。对方可获知大致区域和 IP 地址，轨迹文件留在本机。路线会贴合地形，剖面优先使用文件海拔。',getDEM)
+};
+function reset(){zoom=1;dx=dy=0;angle=-.28;pitch=.62;draw()}
+function size(c){
+ let r=min(devicePixelRatio||1,2);c.width=c.clientWidth*r;c.height=c.clientHeight*r;c.getContext('2d').setTransform(r,0,0,r,0,0)
+}
+function project(x,y,h){
+ return [cx+(x*cos(angle)-y*sin(angle))*scale,cy+((x*sin(angle)+y*cos(angle))*sin(pitch)-(h-base)*relief*cos(pitch))*scale]
+}
+// Front-to-back height-field rendering. Cache the terrain between camera changes.
+function landscape(){
+ let {colors,heights}=field,r=min(devicePixelRatio||1,1.6),w=round(W*r),h=round(H*r);
+ if(terrain.width!==w||terrain.height!==h){terrain.width=w;terrain.height=h}
+ let img=bg.createImageData(w,h),out=img.data,s=scale*r,A=cos(angle),B=sin(angle),C=sin(pitch),D=cos(pitch)*relief;
+ let start=max(0,floor(cx*r-s*.72)),end=min(w,round(cx*r+s*.72));
+ for(let i=start;i<end;i++){
+ let X=(i-cx*r)/s,top=h,far=-.72,near=.72;
+ for(let [a,b] of [[X*A,B],[-X*B,A]]){
+ if(Math.abs(b)<1e-8){if(Math.abs(a)>.5)near=-1;continue}
+ let u=(-.5-a)/b,v=(.5-a)/b;far=max(far,min(u,v));near=min(near,max(u,v))
+ }
+ if(near<far)continue;
+ let step=1/max(N*1.6,min(1500,s)),depth=near;
+ for(;depth>=far&&top>0;depth-=step){
+ let u=(X*A+depth*B+.5)*(N-1),v=(-X*B+depth*A+.5)*(N-1),x=clamp(u|0,0,N-2),y=clamp(v|0,0,N-2),k=y*N+x;
+ let el=mix(mix(heights[k],heights[k+1],u-x),mix(heights[k+N],heights[k+N+1],u-x),v-y);
+ let row=max(0,round(cy*r+s*(depth*C-(el-base)*D)));
+ if(depth===near){
+ top=clamp(round(cy*r+s*(depth*C+.045*cos(pitch))),0,h);
+ for(let j=top-1;j>=row;j--){let idx=(j*w+i)*4;out[idx]=44;out[idx+1]=73;out[idx+2]=62;out[idx+3]=255}
+ top=min(row,h)
+ }
+ if(row>=top)continue;
+ let l=3*(round(v)*N+round(u));
+ for(let j=top-1;j>=row;j--){let idx=(j*w+i)*4;out[idx]=colors[l];out[idx+1]=colors[l+1];out[idx+2]=colors[l+2];out[idx+3]=255}
+ top=row
+ }
+ }
+ bg.putImageData(img,0,0)
+}
+function stroke(c,color,width){c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.stroke()}
+function dot(c,x,y,r,fill,border){c.beginPath();c.arc(x,y,r,0,2*PI);c.fillStyle=fill;c.fill();if(border)stroke(c,border,2)}
+function draw(){
+ W=map.clientWidth;H=map.clientHeight;let mobile=innerWidth<=760;
+ cx=W/2+(mobile?-8: min(104,W*.095))+dx;cy=H*.49+dy;
+ scale=min((W-(mobile?65:295))/1.18,(H-38)/(sin(pitch)*1.2+cos(pitch)*.25))*zoom;
+ $('north').firstElementChild.style.transform='rotate('+angle+'rad)';$('flat').textContent=pitch===PI/2?'3D':'2D';
+ terrain.hidden=!field;
+ if(field)landscape();
+ else{
+ size(terrain);terrain.hidden=false;bg.beginPath();
+ for(let i=-10;i<=10;i++)for(let f of [false,true])for(let j of [-.5,.5]){
+ let xy=project(f?i/20:j,f?j:i/20,base);j<0?bg.moveTo(...xy):bg.lineTo(...xy)}
+ stroke(bg,'#6c887759',1)
+ }
+ for(let p of P)p.xy=project(p.x,p.y,field?p.ground:known?p.h:0);
+ overlay()
+}
+function current(){
+ let d=total*progress,l=0,r=P.length-1;
+ while(l<r){let m=(l+r)>>1;if(P[m].d<d)l=m+1;else r=m}
+ let b=P[l],a=P[l-1]||b,t=b.d===a.d?1:(d-a.d)/(b.d-a.d);
+ return {x:mix(a.xy[0],b.xy[0],t),y:mix(a.xy[1],b.xy[1],t),h:mix(a.h,b.h,t),i:l}
+}
+function overlay(){
+ let c=ctx,now=current();c.clearRect(0,0,W,H);
+ if(!field&&known){
+ c.beginPath();let step=max(1,floor(P.length/350));
+ for(let i=0;i<P.length;i+=step){let p=P[i];c.moveTo(...p.xy);c.lineTo(...project(p.x,p.y,base))}
+ stroke(c,'#15645044',1.5)
+ }
+ function line(end){c.beginPath();for(let i=0;i<end;i++){let p=P[i];if(p.start)c.moveTo(...p.xy);else c.lineTo(...p.xy)}}
+ line(P.length);stroke(c,'#3a231d66',7);stroke(c,'#fff9e8',5);stroke(c,orange,3);
+ if(now.i>0){line(now.i);if(!P[now.i].start)c.lineTo(now.x,now.y);stroke(c,'#164639',3)}
+ let start=P[0].xy,end=P.at(-1).xy,loop=hypot(start[0]-end[0],start[1]-end[1])<34;
+ function flag([x,y],label){
+ c.font='bold 12px Arial';c.textAlign='center';let w=c.measureText(label).width+18;
+ c.fillStyle='#173c32';c.fillRect(x-1,y-21,2,21);c.beginPath();c.roundRect(x-w/2,y-39,w,23,6);c.fill();c.fillStyle='white';c.fillText(label,x,y-23);dot(c,x,y,5,'#173c32','white')
+ }
+ flag(start,loop?'起 / 终点':'起点');if(!loop)flag(end,'终点');
+ dot(c,now.x,now.y,13,'#ff6c3244');dot(c,now.x,now.y,6,orange,'white');
+ $('read').textContent=(total*progress/1000).toFixed(2)+' km　'+(known?round(now.h)+' m':'无海拔');
+ chart(now.h)
+}
+function chart(h){
+ let c=graph,w=profile.clientWidth,H=profile.clientHeight,b=H-22,L=48,R=w-25,X=t=>mix(L,R,t),Y=v=>known?b-5-(v-low)/max(1,high-low)*(b-16):b-5;
+ c.clearRect(0,0,w,H);c.font='11px Arial';c.fillStyle='#60756d';c.textAlign='right';
+ for(let t of [0,.5,1]){
+ let y=mix(b-5,11,t);c.beginPath();c.moveTo(L,y);c.lineTo(R,y);stroke(c,'#dae3da',1);
+ if(known&&(high-low>2||!t))c.fillText(round(mix(low,high,t))+' m',L-6,y+4)
+ }
+ c.textAlign='center';let n=w>660?6:3;
+ for(let i=0;i<=n;i++)c.fillText((total*i/n/1000).toFixed(total<1000?2:1)+(i===n?' km':''),X(i/n),H-3);
+ let grad=c.createLinearGradient(0,0,0,b);grad.addColorStop(0,'#4e966b88');grad.addColorStop(1,'#80b39115');
+ let start;for(let i=0;i<P.length;i++){
+ let p=P[i],x=X(p.d/total),y=Y(p.h);
+ if(p.start){start=x;c.beginPath();c.moveTo(x,y)}else c.lineTo(x,y);
+ if(!P[i+1]||P[i+1].start){stroke(c,'#38795a',2);c.lineTo(x,b);c.lineTo(start,b);c.fillStyle=grad;c.fill()}
+ }
+ let x=X(progress);c.beginPath();c.moveTo(x,5);c.lineTo(x,b);stroke(c,orange,1.5);dot(c,x,Y(h),4.5,orange,'white')
+}
+
+function icon(){$('play').innerHTML='<svg viewBox="0 0 20 20"><path d="'+(playing?'M4 3h4v14H4ZM12 3h4v14h-4Z':'M4 2l13 8-13 8Z')+'"/></svg>';$('play').ariaLabel=playing?'暂停':'播放'}
+let frame;
+function stop(){playing=false;cancelAnimationFrame(frame);icon()}
+function tick(time){
+ if(!playing)return;
+ progress=min(1,progress+min(200,time-last)*parseFloat($('speed').value)/30000);last=time;overlay();
+ if(progress===1)stop();else frame=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{if(playing)return stop();if(progress===1)progress=0;playing=true;icon();last=performance.now();frame=requestAnimationFrame(tick)};
+function seek(e){let r=profile.getBoundingClientRect();progress=clamp((e.clientX-r.left-48)/(r.width-73),0,1);overlay()}
+profile.onpointerdown=e=>{stop();profile.setPointerCapture(e.pointerId);seek(e)};
+profile.onpointermove=e=>{if(profile.hasPointerCapture(e.pointerId))seek(e)};
+let pointers=new Map(),pending=false;
+function redraw(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
+function magnify(t){zoom=clamp(zoom*t,.38,6);redraw()}
+function gap(){let [a,b]=pointers.values();return max(1,hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+track.onlostpointercapture=e=>pointers.delete(e.pointerId);
+track.onpointermove=e=>{
+ let p=pointers.get(e.pointerId);if(!p)return;
+ let x=e.clientX-p.clientX,y=e.clientY-p.clientY;
+ if(pointers.size===2){let old=gap();pointers.set(e.pointerId,e);dx+=x/2;dy+=y/2;magnify(gap()/old);return}
+ if(e.shiftKey||e.buttons===2){dx+=x;dy+=y}else{angle+=x*.008;pitch=clamp(pitch+y*.006,.12,PI/2)}
+ pointers.set(e.pointerId,e);redraw()
+};
+track.oncontextmenu=e=>e.preventDefault();track.onwheel=e=>{e.preventDefault();magnify(exp(-e.deltaY*.0015))};
+$('plus').onclick=()=>magnify(1.25);$('minus').onclick=()=>magnify(.8);$('reset').onclick=reset;
+$('north').onclick=()=>{angle=0;draw()};$('flat').onclick=()=>{pitch=pitch===PI/2?.62:PI/2;draw()};
+$('demo').onclick=sample;$('open').onclick=()=>$('file').click();
+async function importFile(f){
+ if(!f)return;
+ if(f.size>30*1024*1024)return tell('文件过大','请选择小于 30 MB 的路线文件。');
+ try{let points=parse(await f.text());load(points,f.name.replace(/\.[^.]+$/,''))}
+ catch{tell('无法读取路线','请选择包含有效线段的 GPX、KML 或 GeoJSON 文件，至少需要两个不同的位置。')}
+}
+$('file').onchange=e=>{importFile(e.target.files[0]);e.target.value=''};
+window.ondragover=e=>{e.preventDefault();$('drop').hidden=false};
+window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true};
+window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;importFile(e.dataTransfer.files[0])};
+function resize(){size(track);size(profile);if(P)draw()}
+window.onresize=resize;resize();sample()
+</script></html>
