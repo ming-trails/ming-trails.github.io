@@ -7,7 +7,114 @@
 .tools{position:absolute;right:4vw;top:5%;display:grid;gap:9px}.tools button{background:#fff;color:#234a3e;width:44px;height:44px;padding:0;box-shadow:0 2px 9px #18392b12;border:1px solid #dae1d7}.tools button:hover{color:#ff622c}.tools b{font-size:22px;font-weight:400}#north{border-radius:50%;margin-bottom:9px}#north svg{height:32px;width:32px}#hint{position:absolute;bottom:10px;width:100%;text-align:center;pointer-events:none}section{position:absolute;bottom:32px;left:4vw;right:4vw;background:#fffffc;border:1px solid #dce3da;border-radius:19px;padding:15px 24px;box-shadow:0 7px 28px #203e3210}#chart{height:102px;position:relative;touch-action:none;cursor:crosshair}#play{border-radius:50%;width:37px;height:37px;padding:0}#play svg{width:15px;fill:currentColor}#read{font-variant-numeric:tabular-nums;font-weight:bold;color:#bd481c}select{padding:6px;font-size:13px}footer{position:absolute;bottom:0;left:4vw;right:4vw;height:32px;font-size:11px}dialog{max-width:min(440px,90vw);border:none;border-radius:18px;padding:28px;color:inherit;line-height:1.8}dialog::backdrop{background:#122c2566}dialog h2{margin:0}dialog nav{justify-content:end}#drop{position:absolute;inset:10px;display:grid;place-items:center;background:#fafff2eb;border:2px dashed green;pointer-events:none;border-radius:18px;font-size:22px}[hidden]{display:none!important}
 @media(max-width:760px){header{height:60px}strong{font-size:18px;gap:5px}strong svg{width:30px}small,.wide,#hint{display:none}header button{font-size:13px;padding:9px}main{height:calc(100dvh - 60px);min-height:635px}aside{width:92%;top:14px}h1{font-size:22px;margin:4px 0 12px}dl{grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:10px}dd{font-size:18px}dd span{font-size:11px}.tools{top:179px;gap:5px}.tools button{width:34px;height:34px}#north{margin:0}#map{top:160px;bottom:185px}section{padding:12px;bottom:31px}#chart{height:90px}#read{font-size:12px}nav{gap:6px}#source{display:inline;margin-left:6px;font-size:11px}aside button{display:inline-flex;padding:6px 8px;font-size:12px}footer{font-size:10px}}
 </style>
-<header><strong><svg viewBox="0 0 42 34"><path d="M2 29L16 5l6 11 5-8 13 21H2Z M10 29l8-13 3 6 6-6 7 13M17 29l7-4 3 4" stroke-width="2.7"/></svg>山迹 <small>TRAIL 3D</small></strong><nav><button id="demo">示例路线</button><button class="primary" id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg>导入路线</button><input type="file" hidden id="file" accept=".gpx,.kml,.geojson,.json"></nav></header>
+<style>
+#tabs{gap:5px;background:#edf1eb;padding:4px;border-radius:13px}
+#tabs button{font-size:14px;color:#5f736b;padding:8px 17px}
+#tabs button.active{background:white;color:#145641;box-shadow:0 2px 5px #0d302218}
+body.packing header{position:sticky;top:0;z-index:5}
+body.packing #routeActions{display:none}
+body.packing header:after{content:'TRAIL 3D  /  PACK';font:bold 12px Arial;letter-spacing:2px;color:#63796e}
+#kit{width:min(1100px,92%);margin:36px auto 64px}
+#kit h1{margin:5px 0;font-size:30px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+#kit h2,#editor h2{margin:0;font-size:19px}
+#kit h3{font-size:15px;margin:22px 0 10px}
+#kit p,#editor p{margin:7px 0;line-height:1.65;color:#61756a;overflow-wrap:anywhere}
+#kit button,#editor button{min-height:40px}
+#kit .flex,#editor .flex{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#kit .spread,#editor .spread{justify-content:space-between}
+#kit .muted{font-size:12px;color:#687c70}
+#kit .outline,#editor .outline{background:#fff;border:1px solid #d4dfd7}
+#kit .outline:hover,#editor .outline:hover{background:#f5f9f6;border-color:#89a395}
+#kit button:disabled{opacity:.45;cursor:default}
+#kit .lead{margin-bottom:24px}
+#kit .tile,#kit .panel{border-radius:18px;background:#fffffc;border:1px solid #dbe4da;min-width:0;box-shadow:0 4px 12px #203e3205}
+#kit .panel{padding:24px;margin:16px 0}
+#kit .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:18px}
+#kit .tile{padding:10px;text-align:left;display:block;font-weight:400;overflow:hidden}
+#kit .tile:hover{border-color:#8ca99a;transform:translateY(-2px)}
+.art{display:grid;place-items:center;border-radius:12px;overflow:hidden;background:#eef2e9;aspect-ratio:1.22}
+.art svg{width:69%;height:80%}
+.art img{width:100%;height:100%;object-fit:contain;min-height:0}
+#kit .tile .info{padding:13px 6px 8px}
+#kit .tile b,.itemname{font-size:16px;overflow-wrap:anywhere;display:block;margin:6px 0}
+#kit .hero{display:flex;align-items:center;justify-content:center;gap:6%;padding:50px 5%;background:linear-gradient(119deg,#fbfcf7,#e0eadf);min-height:340px}
+.hero .art{width:32%;max-width:300px;background:transparent;transform:rotate(-9deg)}
+#kit .hero h2{font-size:23px}
+#kit .hero p{max-width:345px;margin:12px 0 22px}
+#kit .kicker{color:#42725e;letter-spacing:2px;font-size:11px;font-weight:bold}
+#kit .trip{width:100%;text-align:left;font-weight:400;padding:22px;display:grid;grid-template-columns:1fr minmax(150px,25%) 20px;gap:25px;margin:12px 0}
+#kit .trip:hover{border-color:#8ca99a}
+#kit .trip b{font-size:19px;overflow-wrap:anywhere}
+#kit .trip p{margin:6px 0 0}
+#kit .bar{height:8px;background:#e8eee6;border-radius:6px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#39825c;border-radius:6px}
+#kit .progress{background:#154b3b;color:white;padding:19px 24px;border-radius:16px;margin-bottom:18px}
+#kit .progress .bar{background:#ffffff30}
+#kit .progress i{background:#bbdf98}
+#kit .progress strong{font-size:24px}
+#kit .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#kit .choice{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #dce5db;border-radius:11px;cursor:pointer;min-height:51px;overflow-wrap:anywhere}
+#kit .choice:has(:checked){background:#eef7ea;border-color:#a9c8ac}
+#kit .choice:hover{border-color:#68937b}
+#kit .choice .art{width:46px;aspect-ratio:1;flex-shrink:0}
+#kit input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:#1b6647;flex-shrink:0;cursor:pointer}
+#kit .packrow{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid #e5ebe4}
+#kit .packrow:last-child{border:0}
+#kit .packrow label{flex:1;display:flex;gap:13px;align-items:center;cursor:pointer;overflow-wrap:anywhere;padding:14px 0;min-width:0}
+#kit .packrow input:checked+span{text-decoration:line-through;color:#829288}
+#kit .packrow button{padding:4px;min-height:32px;min-width:30px}
+#kit .dock{position:sticky;bottom:12px;box-shadow:0 4px 24px #152d2420;padding:12px 18px;z-index:2}
+#kit .back{padding-left:0;color:#47705d;font-weight:500}
+#kit .fine{margin-top:26px;text-align:center;font-size:12px;color:#62776b}
+#kit .chips{margin:18px 0}
+#kit .chips button{font-size:13px;min-height:33px;padding:6px 13px}
+#kit .chips button.on{background:#244e40;color:white}
+#kit .notes{white-space:pre-wrap}
+#editor{width:460px;max-width:94vw;max-height:92dvh;padding:24px}
+#editor label{display:block;margin:13px 0 4px;font-size:13px;font-weight:bold}
+#editor input,#editor textarea,#editor select,#kit input[type=text]{display:block;font:inherit;width:100%;border:1px solid #cad9ce;border-radius:9px;background:#fbfcf8;color:inherit;padding:10px 12px;margin-top:5px;min-width:0}
+#editor input[type=file]{font-size:13px}
+#editor input[type=checkbox]{display:inline;width:auto}
+#editor textarea{resize:vertical}
+#editor .actions{margin-top:22px;justify-content:flex-end}
+#editor .remove{margin-right:auto;color:#a2402c}
+#editor .flex label{flex:1;min-width:120px}
+#kit #extra input{flex:1;margin:0;min-width:100px}
+#kit .checkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#kit .checkgrid .panel{margin:0}
+#kit .number{font-variant-numeric:tabular-nums}
+#kit .note{font-size:13px;color:#5b735f}
+#kit .headcopy{min-width:0;flex:1 1 230px}
+#kit .alert{color:#9e3e24;padding:10px}
+#kit .photo{height:44px;width:44px}
+#kit .packrow .muted{max-width:105px;text-align:right}
+#kit .thin{font-size:13px;padding:6px 8px}
+#kit .exportlink{color:#186c4c;font-weight:bold}
+#kit .grouphead{margin-bottom:12px}
+#kit .trip .muted{font-size:14px}
+#kit .trip div{min-width:0}
+@media(max-width:930px){#tabs button{padding:8px 10px}#kit .choices{grid-template-columns:1fr 1fr}header small,body.packing header:after{display:none}}
+@media(max-width:760px){
+header{height:104px;flex-wrap:wrap;align-content:center;row-gap:6px}
+#tabs{order:4;width:100%;padding:3px}
+#tabs button{flex:1;font-size:13px;padding:7px 3px}
+body.packing header:after{display:block;font-size:10px}
+main{height:calc(100dvh - 104px)}
+#kit{margin-top:18px}#kit h1{font-size:24px}#kit .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#kit .tile{padding:7px}#kit .tile .info{padding:10px 4px 6px}#kit .tile b{font-size:14px}
+#kit .hero{flex-direction:column;text-align:center;padding:20px 15px 30px}.hero .art{width:56%}
+#kit .hero h2{font-size:20px}
+#kit .checkgrid{grid-template-columns:1fr}#kit .panel{padding:16px}#kit .choice{padding:10px 8px;font-size:13px;gap:7px}
+#kit .choice .art{display:none}
+#kit .trip{grid-template-columns:1fr 16px;gap:12px}#kit .trip>div:nth-child(2){grid-row:2;grid-column:1/-1}#kit .trip b{font-size:17px}
+#kit button,#editor button{padding:9px 12px;font-size:13px}
+#kit .dock{padding:10px}#kit .lead{margin-bottom:16px}
+#kit .chips{gap:2px;flex-wrap:nowrap;overflow:auto}#kit .chips button{padding:5px 8px;flex-shrink:0;font-size:12px}#kit .progress{padding:15px}
+#kit .packrow .muted{max-width:75px}#kit .flex{gap:7px}
+#editor{padding:18px}
+}
+</style>
+<header><strong><svg viewBox="0 0 42 34"><path d="M2 29L16 5l6 11 5-8 13 21H2Z M10 29l8-13 3 6 6-6 7 13M17 29l7-4 3 4" stroke-width="2.7"/></svg>山迹 <small>TRAIL 3D</small></strong><nav id="tabs" aria-label="功能"><button class="active" data-page="map">3D 路线</button><button data-page="wall">我的装备</button><button data-page="trips">徒步清单</button></nav><nav id="routeActions"><button id="demo">示例路线</button><button class="primary" id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg>导入路线</button><input type="file" hidden id="file" accept=".gpx,.kml,.geojson,.json"></nav></header>
 <main>
 <div id="map"><canvas id="terrain"></canvas><canvas id="track" aria-label="三维路线，拖动旋转，滚轮或双指缩放，按住 Shift 拖动平移"></canvas><div id="hint">拖动旋转　·　滚轮缩放　·　Shift + 拖动平移</div></div>
 <aside><div id="tag"></div><h1 id="title"></h1><dl>
@@ -218,6 +325,7 @@ function landscape(){
 function stroke(c,color,width){c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.stroke()}
 function dot(c,x,y,r,fill,border){c.beginPath();c.arc(x,y,r,0,2*PI);c.fillStyle=fill;c.fill();if(border)stroke(c,border,2)}
 function draw(){
+ if(!map.clientWidth||!map.clientHeight)return;
  W=map.clientWidth;H=map.clientHeight;let mobile=innerWidth<=760;
  cx=W/2+(mobile?-8: min(104,W*.095))+dx;cy=H*.49+dy;
  scale=min((W-(mobile?65:295))/1.18,(H-38)/(sin(pitch)*1.2+cos(pitch)*.25))*zoom;
@@ -315,7 +423,275 @@ async function importFile(f){
 $('file').onchange=e=>{importFile(e.target.files[0]);e.target.value=''};
 window.ondragover=e=>{e.preventDefault();$('drop').hidden=false};
 window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true};
-window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;importFile(e.dataTransfer.files[0])};
-function resize(){size(track);size(profile);if(P)draw()}
+window.ondrop=e=>{e.preventDefault();if(document.body.classList.contains("packing"))return;$('drop').hidden=true;importFile(e.dataTransfer.files[0])};
+function resize(){if(!map.clientWidth)return;size(track);size(profile);if(P)draw()}
 window.onresize=resize;resize();sample()
+</script><div id="kit" hidden></div><dialog id="editor"></dialog>
+<script>
+(()=>{
+const kit=$('kit'),editor=$('editor'),tabs=$('tabs');
+const cats=['背负','鞋靴','行走','露营','电子','衣物','其他'];
+const essentials={
+ '急救与防护':['绷带','创可贴','消毒湿巾','个人用药','防磨贴','防晒霜','驱蚊液','应急保温毯'],
+ '饮水与补给':['饮用水','电解质冲剂','能量棒','路餐','坚果','巧克力'],
+ '随身与应急':['身份证','手机','现金','充电线','备用电池','哨子','离线地图','纸质地图'],
+ '日用与防雨':['纸巾','湿巾','垃圾袋','防水袋','一次性雨衣','备用袜子','暖宝宝','小毛巾']
+};
+const shapes=[
+ '<path d="M48 31V20q0-12 12-12t12 12v11M29 48q-15 1-15 19v33q0 7 13 7M91 48q15 1 15 19v33q0 7-13 7" fill="#cc9760"/><rect x="26" y="19" width="68" height="94" rx="17" fill="#487d62"/><path d="M24 32q0-15 16-15h40q16 0 16 15v10l-36 9-36-9Z" fill="#81aa7c"/><rect x="35" y="69" width="50" height="36" rx="9" fill="#d6a566"/><path d="M36 81h48M43 37v23m34-23v23M16 78h10m68 0h10"/><path d="m51 31 9-8 9 8" stroke="#fffdeb"/>',
+ '<path d="m17 26 35-8 12 37q3 11 36 24 10 4 8 17H14q-3-23 3-37Z" fill="#c9854e"/><path d="M15 91h94v12H14ZM16 27l36-9 3 10-39 9Z" fill="#4c7963"/><path d="M44 43l16-5M47 54l16-5M53 65l16-5M62 74l16-5M16 71q24 0 28 20M27 99v4m15-4v4m16-4v4m15-4v4m16-4v4"/>',
+ '<path d="M26 19l28 89M92 19l-28 89" stroke-width="5"/><path d="m24 15 9 27m62-27-9 27" stroke="#c48046" stroke-width="11"/><path d="m42 92 17-6m1 0 17 6M20 15Q0 54 30 44m69-29q20 39-10 29"/>',
+ '<path d="m7 94 43-72 30 72Z" fill="#d69855"/><path d="m50 22 28 10 36 57-34 5Z" fill="#8baa76"/><path d="m27 94 22-43 14 43Z" fill="#365c4b"/><path d="M42 11l8 11 7-11M7 94h107"/>',
+ '<rect x="30" y="11" width="60" height="98" rx="12" fill="#49715c"/><rect x="38" y="23" width="44" height="64" rx="4" fill="#e0eaca"/><path d="m42 70 10-17 6 7 11-17 9 25M55 98h10"/>',
+ '<path d="M43 14 24 23 6 67l16 8 11-21-4 53h62l-4-53 11 21 16-8-18-44-19-9Z" fill="#dd914b"/><path d="M43 14q17-11 34 0l-17 18Z" fill="#759474"/><path d="M60 33v74M36 70l13 10m35-10L71 80M14 59l11 5m81-5-11 5"/>',
+ '<rect x="13" y="31" width="94" height="72" rx="14" fill="#719778"/><path d="M42 31V18h36v13M14 53h92M30 44v19m60-19v19"/><path d="M49 78h22m-11-11v22" stroke="#fff8d9" stroke-width="6"/>'
+];
+const art=c=>'<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120" stroke="#233f36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">'+shapes[Math.max(0,cats.indexOf(c))]+'</svg>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const id=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'), button=(act,label,cls='',key='')=>'<button type="button" data-act="'+act+'" data-key="'+esc(key)+'" class="'+cls+'">'+label+'</button>';
+const plus=(act,label)=>button(act,'＋ '+label,'primary');
+const picture=g=>'<div class="art">'+(g.photo?'<img alt="" src="'+g.photo+'">':art(g.cat))+'</div>';
+const weight=g=>g.grams?g.grams+' g':'',sum=arr=>arr.reduce((n,g)=>n+(g.grams||0)*(g.qty||1),0);
+const mass=n=>n>=1000?+(n/1000).toFixed(2)+' kg':n+' g';
+let data={gear:[],trips:[]},db,warning='',filter='',trip,draft,mode='map',dirty=false,serial=Promise.resolve();
+const findGear=k=>data.gear.find(g=>g.id===k);
+const call=req=>new Promise((yes,no)=>{req.onsuccess=()=>yes(req.result);req.onerror=()=>no(req.error)});
+const ready=(async()=>{
+ try{
+ let request=indexedDB.open('trail3d-packing',1);
+ request.onupgradeneeded=()=>request.result.createObjectStore('app');
+ db=await call(request);
+ data=await call(db.transaction('app').objectStore('app').get('state'))||data
+ }catch{warning='浏览器存储不可用，当前数据仅在本页有效，请及时导出。';db=null}
+})();
+function save(){
+ if(!db)return;
+ serial=serial.then(()=>new Promise((yes,no)=>{
+ let tx=db.transaction('app','readwrite');tx.oncomplete=yes;tx.onabort=()=>no(tx.error);tx.objectStore('app').put(data,'state')
+ })).catch(()=>{warning='保存失败，请检查浏览器存储空间并导出图片。';$('notice').textContent=warning})
+}
+window.addEventListener('beforeunload',e=>{if(mode==='pick'&&dirty){e.preventDefault();e.returnValue=''}});
+const fine=()=>'<div class="fine" id="notice">'+(warning||'仅保存在此设备的当前浏览器中 · 清除网站数据会移除记录')+'</div>';
+function lead(tag,name,sub,actions){return '<div class="flex spread lead"><div class="headcopy"><div class="kicker">'+tag+'</div><h1>'+esc(name)+'</h1><p>'+esc(sub)+'</p></div><div class="flex">'+actions+'</div></div>'}
+function hero(c,h,p,a){return '<div class="panel hero">'+picture({cat:c})+'<div><h2>'+h+'</h2><p>'+p+'</p>'+a+'</div></div>'}
+function wall(){
+ let arr=data.gear.filter(g=>!filter||g.cat===filter);
+ return lead('GEAR COLLECTION','我的装备',data.gear.length+' 件装备'+(sum(data.gear)?'　已录入重量 '+mass(sum(data.gear)):''),(data.gear.length?button('wallpng','导出展示墙','outline'):'')+plus('gear','添加装备'))+
+ (data.gear.length?'<div class="flex chips">'+['',...cats].map(c=>button('filter',c||'全部',filter===c?'on':'',c)).join('')+'</div><div class="grid">'+arr.map(g=>button('gear',picture(g)+'<div class="info"><div class="muted">'+g.cat+'　'+weight(g)+'</div><b>'+esc(g.name)+'</b><span class="muted">'+esc(g.model||'点击编辑')+'</span></div>','tile',g.id)).join('')+'</div>'+(!arr.length?'<p>这个分类还没有装备。</p>':''):
+ hero('背负','从你的第一件装备开始','收录常用的大件装备，配上实拍照片。绷带、纸巾等小物，在活动里直接选就好。',button('gear','添加第一件装备','outline')))
+}
+const packed=t=>t.items.filter(i=>i.done).length,percent=t=>t.items.length?round(100*packed(t)/t.items.length):0;
+const info=t=>[t.date,t.place,t.days?t.days+' 天':''].filter(Boolean).join('  ·  ');
+const bar=t=>'<div class="bar"><i style="width:'+percent(t)+'%"></i></div>';
+function trips(){
+ return lead('TRIP PLANNER','徒步清单','为每次出行单独准备装备，随时查看打包进度。',plus('new','新建活动'))+
+ (data.trips.length?data.trips.map(t=>button('trip','<div><b>'+esc(t.name)+'</b><p>'+esc(info(t)||'日期、地点待定')+'</p></div><div><div class="flex spread muted"><span>已打包 '+packed(t)+' / '+t.items.length+'</span><b>'+percent(t)+'%</b></div>'+bar(t)+'</div><b>›</b>','trip tile',t.id)).join(''):
+ hero('露营','下一站，去哪儿？','填好活动信息，选上自己的装备和常用小物，就能生成可勾选的清单。',button('new','创建第一次徒步','outline')))
+}
+const back=(act,label)=>button(act,'‹　'+label,'back');
+function choices(arr){
+ return '<div class="choices">'+arr.map(i=>'<label class="choice"><input type="checkbox" data-pick="'+esc(i.id)+'" '+(draft.has(i.id)?'checked':'')+'>'+(i.group==='我的装备'?picture(findGear(i.id)||i):'')+'<span>'+esc(i.name)+(i.model?'<br><span class="muted">'+esc(i.model)+'</span>':'')+'</span></label>').join('')+'</div>'
+}
+let options,custom;
+function startPicker(){
+ draft=new Map(trip.items.map(i=>[i.id,{...i}]));dirty=false;
+ custom=trip.items.filter(i=>i.group==='临时物品').map(i=>({...i}));show('pick')
+}
+function picker(){
+ let own=data.gear.map(({photo,...g})=>({...g,group:'我的装备'}));
+ for(let i of trip.items)if(i.group==='我的装备'&&!findGear(i.id))own.push(i);
+ let small=Object.entries(essentials).map(([group,list])=>[group,list.map(name=>({id:'s-'+name,name,group}))]);
+ options=new Map([...own,...small.flatMap(v=>v[1]),...custom].map(i=>[i.id,i]));
+ return back('cancelpick','返回活动')+lead('PACKING LIST',trip.name,info(trip),button('edittrip','编辑信息','outline'))+
+ '<div class="panel"><div class="flex spread grouphead"><h2>我的装备</h2>'+button('gear','＋ 添加装备','outline')+'</div>'+(own.length?choices(own):'<p>还没有录入大件装备，也可以先选下方的常用小物。</p>')+'</div>'+
+ '<div class="panel"><h2>常用小物</h2><p>只加入本次清单，不会出现在装备墙。</p>'+small.map(([group,arr])=>'<h3>'+group+'</h3>'+choices(arr)).join('')+'</div>'+
+ '<div class="panel"><h2>临时物品</h2><p>仅供本次活动使用。</p>'+choices(custom)+'<form class="flex" id="extra" style="margin-top:12px"><input name="name" type="text" placeholder="例如：相机备用卡" aria-label="临时物品名称" maxlength="48" required><button class="outline">加入清单</button></form></div>'+
+ '<div class="panel dock flex spread"><b id="picked">已选 '+draft.size+' 项</b>'+button('finish','进入清单 →','primary')+'</div>'
+}
+function groups(t){return ['我的装备',...Object.keys(essentials),'临时物品'].map(g=>[g,t.items.filter(i=>i.group===g)]).filter(v=>v[1].length)}
+function check(){
+ let t=trip;
+ return back('trips','全部活动')+lead('TRIP CHECKLIST',t.name,info(t),button('edittrip','编辑信息','outline')+button('pick','选择物品','outline')+(t.items.length?button('png','导出图片','primary'):''))+
+ (t.notes?'<p class="panel notes">'+esc(t.notes)+'</p>':'')+
+ (t.items.length?'<div class="progress"><div class="flex spread"><span>已打包 '+packed(t)+' / '+t.items.length+' 项'+(sum(t.items)?'　已知重量 '+mass(sum(t.items)):'')+'</span><strong>'+percent(t)+'%</strong></div>'+bar(t)+'</div><div class="checkgrid">'+groups(t).map(([g,items])=>'<div class="panel"><div class="flex spread"><h2>'+g+'</h2><span class="muted">'+items.filter(i=>i.done).length+' / '+items.length+'</span></div>'+items.map(i=>'<div class="packrow"><label><input type="checkbox" data-done="'+esc(i.id)+'" '+(i.done?'checked':'')+'><span>'+esc(i.name)+(i.model?'<br><span class="muted">'+esc(i.model)+'</span>':'')+'</span></label>'+button('minus','−','outline',i.id)+'<span class="number">'+(i.qty||1)+'</span>'+button('plus','＋','outline',i.id)+'</div>').join('')+'</div>').join('')+'</div><p class="note">勾选表示已打包，数量可用 − / ＋ 调整。</p>'+button('clear','重置勾选','outline'):hero('行走','清单还是空的','从装备墙和常用小物中挑选这次要带的物品。',button('pick','选择装备和小物','primary')))
+}
+function render(){
+ if(mode==='map')return;
+ kit.innerHTML=({wall,trips,pick:picker,check}[mode])()+fine()
+}
+function show(next){
+ mode=next;let home=mode==='map';
+ document.body.classList.toggle('packing',!home);document.querySelector('main').hidden=!home;kit.hidden=home;
+ for(let b of tabs.children)b.classList.toggle('active',b.dataset.page===(home?'map':mode==='wall'?'wall':'trips'));
+ if(home)resize();else{stop();render()}
+ window.scrollTo(0,0)
+}
+function leave(next){
+ if(mode==='pick'&&dirty&&!confirm('放弃本次还未保存的选择？'))return;
+ dirty=false;filter='';show(next)
+}
+tabs.onclick=async e=>{let b=e.target.closest('button');if(b){await ready;leave(b.dataset.page)}};
+function input(label,key,value='',type='text',attr=''){
+ return '<label>'+label+'<input type="'+type+'" name="'+key+'" value="'+esc(value)+'" '+attr+'></label>'
+}
+function edit(kind,old){
+ let gear=kind==='gear',v=old||{},name=gear?'装备':'活动';
+ editor.innerHTML='<form><div class="flex spread"><h2>'+(old?'编辑':gear?'添加':'新建')+name+'</h2>'+button('close','✕')+'</div>'+
+ input(name+'名称 *','name',v.name,'text','maxlength="48" required placeholder="'+(gear?'例如：小鹰徒步包':'例如：周末九溪环线')+'"')+
+ (gear?input('品牌 / 型号','model',v.model,'text','maxlength="52" placeholder="例如：Osprey Talon 22"')+
+ '<div class="flex"><label>分类<select name="cat">'+cats.map(c=>'<option '+(v.cat===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+input('重量（克）','grams',v.grams||'','number','min="0" max="999999" step="0.1"')+'</div><label>照片（选填）<input type="file" name="photo" accept="image/*"></label>'+(v.photo?'<label><input type="checkbox" name="clear"> 移除原照片</label>':'')+'<p>照片压缩后保存在此浏览器。未上传时显示分类插画。</p>':
+ '<div class="flex">'+input('出发日期','date',v.date,'date')+input('天数','days',v.days||1,'number','min="1" max="999"')+'</div>'+input('地点 / 路线','place',v.place,'text','maxlength="60"')+'<label>备注<textarea rows="3" name="notes" maxlength="360" placeholder="集合时间、行程安排等">'+esc(v.notes)+'</textarea></label>')+
+ '<div id="error" role="alert"></div><div class="flex actions">'+(old?button('remove','删除'+name,'remove'):'')+button('close','取消','outline')+'<button class="primary" type="submit">'+(!gear&&!old?'创建并选择物品':'保存'+name)+'</button></div></form>';
+ editor.querySelectorAll('[data-act=close]').forEach(b=>b.onclick=()=>editor.close());
+ if(old)editor.querySelector('[data-act=remove]').onclick=()=>{
+ if(!confirm('删除「'+v.name+'」？'+(gear?'已创建的清单会保留原记录。':'此活动的清单也会移除。')))return;
+ editor.close();if(gear){data.gear=data.gear.filter(g=>g!==v);render()}else{data.trips=data.trips.filter(t=>t!==v);show('trips')}save()
+ };
+ let form=editor.querySelector('form');
+ form.onsubmit=async e=>{
+ e.preventDefault();let f=new FormData(form),str=k=>String(f.get(k)||'').trim();
+ if(!str('name')){$('error').textContent='请输入名称';return}
+ let submit=form.querySelector('[type=submit]');submit.disabled=true;
+ try{
+ let item={id:v.id||id(),name:str('name')};
+ if(gear){
+ let photo=f.has('clear')?'':v.photo||'';
+ if(f.get('photo').size)photo=await compress(f.get('photo'));
+ if(!editor.open||!form.isConnected)return;
+ Object.assign(item,{model:str('model'),cat:str('cat'),grams:Number(str('grams')),photo});
+ if(old)Object.assign(v,item);else data.gear.unshift(item);
+ editor.close();filter='';
+ if(mode==='pick'){let {photo,...g}=item;draft.set(g.id,{...g,group:'我的装备',qty:1,done:false});dirty=true}
+ render()
+ }else{
+ Object.assign(item,{place:str('place'),days:str('days'),date:str('date'),notes:str('notes')});
+ editor.close();
+ if(old){Object.assign(v,item);render()}else{trip={...item,items:[]};data.trips.unshift(trip);startPicker()}
+ }
+ save()
+ }catch{$('error').textContent='保存失败，请换用 JPG 或 PNG 照片。';submit.disabled=false}
+ };editor.showModal()
+}
+async function compress(file){
+ let img=await createImageBitmap(file),ratio=min(1,840/max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=max(1,round(img.width*ratio));c.height=max(1,round(img.height*ratio));
+ let g=c.getContext('2d');g.fillStyle='#eef2e9';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);img.close();return c.toDataURL('image/jpeg',.85)
+}
+
+function choose(i){if(!draft.has(i.id))draft.set(i.id,{qty:1,done:false,...i,...trip.items.find(r=>r.id===i.id)})}
+kit.onchange=e=>{
+ let el=e.target,k=el.dataset.pick;
+ if(k){if(el.checked)choose(options.get(k));else draft.delete(k);dirty=true;$('picked').textContent='已选 '+draft.size+' 项'}
+ if(el.dataset.done){let i=trip.items.find(i=>i.id===el.dataset.done);i.done=el.checked;save();refresh(el)}
+};
+function refresh(el){
+ let y=scrollY;let selector=el?.dataset.done?'[data-done="'+CSS.escape(el.dataset.done)+'"]':null;
+ render();if(selector)kit.querySelector(selector)?.focus({preventScroll:true});window.scrollTo(0,y)
+}
+kit.onsubmit=e=>{
+ e.preventDefault();let name=new FormData(e.target).get('name').trim();if(!name)return;
+ let i=custom.find(i=>i.name===name);
+ if(!i){i={id:id(),name,group:'临时物品'};custom.push(i)}
+ choose(i);dirty=true;refresh();$('extra').elements.name.focus({preventScroll:true})
+};
+kit.onclick=async e=>{
+ let b=e.target.closest('button[data-act]');if(!b)return;
+ let {act,key}=b.dataset;
+ switch(act){
+ case 'gear':edit('gear',findGear(key));break;
+ case 'filter':filter=key;render();break;
+ case 'new':edit('trip');break;
+ case 'edittrip':edit('trip',trip);break;
+ case 'trip':trip=data.trips.find(t=>t.id===key);show('check');break;
+ case 'trips':leave('trips');break;
+ case 'cancelpick':leave('check');break;
+ case 'pick':startPicker();break;
+ case 'finish':
+ if(!draft.size&&!confirm('当前未选择物品，保存为空清单？'))return;
+ trip.items=Array.from(draft.values());dirty=false;save();show('check');break;
+ case 'minus':case 'plus':{
+ let i=trip.items.find(i=>i.id===key),q=i.qty||1;i.qty=clamp(q+(act==='plus'?1:-1),1,999);if(i.qty>q)i.done=false;
+ save();refresh();break
+ }
+ case 'clear':if(confirm('取消所有打包勾选？物品和数量会保留。')){trip.items.forEach(i=>i.done=false);save();render()}break;
+ case 'wallpng':case 'png':
+ b.disabled=true;try{await poster(act==='wallpng')}catch{tell('导出失败','请检查浏览器是否允许下载图片，或重新打开网页后重试。')}finally{b.disabled=false}break
+ }
+};
+async function poster(isWall){
+ let title=isWall?'我的装备':trip.name,list=isWall?data.gear.slice():trip.items.slice();
+ let c=document.createElement('canvas'),g=c.getContext('2d'),W=1080;
+ let dark='#193d32',green='#246046',muted='#637c6d';
+ function font(s,b){g.font=(b?'bold ':'')+s+'px Arial,"Microsoft YaHei",sans-serif'}
+ function text(s,x,y,size,color=dark,b=false,width=964){font(size,b);g.fillStyle=color;g.fillText(s,x,y,width)}
+ function box(x,y,w,h,color,r=18){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+ function lines(s,w,size,b){
+ font(size,b);let rows=[],v='';
+ for(let ch of s){if(ch==='\n'||g.measureText(v+ch).width>w){rows.push(v);v=''}if(ch!=='\n')v+=ch}
+ if(v)rows.push(v);return rows
+ }
+ let pages=[],ops=[],y=0;
+ function begin(){
+ ops=[];y=90;
+ let head=lines(title,950,53,true);
+ for(let line of head){let top=y+50;ops.push(()=>text(line,55,top,53,'white',true));y+=63}
+ let sub=isWall?list.length+' 件装备'+(sum(list)?'   /   已录入重量 '+mass(sum(list)):''):[info(trip),'已打包 '+packed(trip)+' / '+list.length+' 项',sum(list)?'已知重量 '+mass(sum(list)):''].filter(Boolean).join('   /   ');
+ for(let line of lines(sub,940,28,false)){let top=y+36;ops.push(()=>text(line,57,top,28,'#d0e6d7'));y+=39}
+ y+=34;let header=y;ops.unshift(()=>{box(0,0,W,header,dark,0);text('山迹   /   TRAIL 3D',56,58,26,'#c1e3b1',true)});
+ y+=32
+ }
+ function end(){pages.push({ops,height:y+92})}
+ function space(h){if(y+h>3900){end();begin();return true}return false}
+ begin();
+ if(isWall){
+ for(let j=0;j<list.length;j+=3){
+ space(422);let top=y;
+ for(let [k,i] of list.slice(j,j+3).entries()){
+ let x=48+k*334;
+ ops.push(async()=>{
+ box(x,top,316,404,'#ffffff');box(x+12,top+12,292,243,'#edf2e9',12);
+ let im=new Image();im.src=i.photo||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(i.cat));await im.decode();
+ let f=min(280/im.width,228/im.height);
+ g.drawImage(im,x+158-im.width*f/2,top+134-im.height*f/2,im.width*f,im.height*f);
+ text(i.cat+'   '+weight(i),x+20,top+291,22,muted,false,276);
+ let names=lines(i.name,276,27,true);
+ text(names[0],x+20,top+328,27,dark,true,276);
+ if(names.length>1)text(names.slice(1).join(''),x+20,top+359,24,dark,true,276);
+ text(i.model||'',x+20,top+388,21,muted,false,276)
+ })
+ }y+=422
+ }
+ }else{
+ if(trip.notes){for(let line of lines(trip.notes,946,27)){space(40);let top=y+26;ops.push(()=>text(line,58,top,27,muted));y+=39}y+=16}
+ for(let [name,items] of groups(trip)){
+ function label(){let top=y;ops.push(()=>text(name,53,top+44,33,green,true));y+=67}
+ space(340);label();
+ for(let i of items){
+ let rows=lines(i.name+(i.model?' · '+i.model:''),751,29,false),h=max(76,rows.length*39+32);
+ if(space(h))label();let top=y;
+ ops.push(()=>{
+ box(48,top,984,h,i.done?'#dfefdf':'#ffffff',11);
+ box(72,top+22,32,32,i.done?green:'#8da496',7);
+ if(i.done){g.beginPath();g.moveTo(79,top+38);g.lineTo(86,top+45);g.lineTo(98,top+31);stroke(g,'#fff',4)}else box(75,top+25,26,26,'#fff',5);
+ rows.forEach((line,n)=>text(line,128,top+48+n*39,29,dark,false,755));text('× '+(i.qty||1),918,top+48,26,muted,true,100)
+ });y+=h+7
+ }y+=10
+ }
+ }
+ end();
+ let urls=[];
+ for(let [n,page] of pages.entries()){
+ c.width=W;c.height=page.height;box(0,0,W,c.height,'#f1f4ed',0);
+ for(let fn of page.ops)await fn();
+ text('ming-trails.github.io',52,c.height-36,23,muted);text((n+1)+' / '+pages.length,920,c.height-36,23,muted);
+ let blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error();
+ urls.push(URL.createObjectURL(blob))
+ }
+ let links=urls.map((url,i)=>'<a href="'+url+'" download="'+esc(title.replace(/[\\/:*?"<>|]/g,'_'))+(urls.length>1?'-'+(i+1):'')+'.png">下载 PNG'+(urls.length>1?' · 第 '+(i+1)+' 页':'')+'</a>');
+ editor.innerHTML='<div class="flex spread"><h2>图片已生成</h2>'+button('close','关闭','outline')+'</div><p>'+(urls.length===1?'已请求下载，也可长按图片保存。':'共 '+urls.length+' 张，请逐张下载或长按图片保存。')+'</p>'+links.map((l,i)=>l+'<img alt="导出预览" style="width:100%;display:block;margin:10px 0" src="'+urls[i]+'">').join('');
+ editor.querySelector('button').onclick=()=>editor.close();
+ editor.addEventListener('close',()=>urls.forEach(u=>URL.revokeObjectURL(u)),{once:true});
+ editor.showModal();if(urls.length===1)editor.querySelector('a').click()
+}
+})();
 </script></html>
